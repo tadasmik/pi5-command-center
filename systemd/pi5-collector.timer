@@ -1,0 +1,12 @@
+[Unit]
+Description=Run the pi5 command center collector every 5 minutes
+
+[Timer]
+OnBootSec=30s
+OnUnitActiveSec=5min
+AccuracySec=15s
+Persistent=true
+Unit=pi5-collector.service
+
+[Install]
+WantedBy=timers.target
