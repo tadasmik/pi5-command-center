@@ -32,8 +32,8 @@ def test_path_traversal_slugs_are_400(client):
     assert client.get("/api/v1/studio/projects/Bad_Slug").status_code == 400
     missing = client.get("/api/v1/studio/projects/ok-slug")
     assert missing.status_code == 404
-    deferred = client.post("/api/v1/studio/projects", json={"slug": "ok-slug", "name": "Ok"})
-    assert deferred.status_code == 501
+    created = client.post("/api/v1/studio/projects", json={"slug": "ok-slug", "name": "Ok"})
+    assert created.status_code == 201
 
 
 def test_units_bind_loopback_and_timer_is_five_minutes():

@@ -65,3 +65,44 @@ No QA failure required a follow-up patch. The first full pytest run and producti
 ### Not in this milestone
 
 Tabs 3 and 4 are still placeholders. v0.3 has not been started.
+
+## v0.3 dev studio — 2026-12-19 19:15 America/Chicago
+
+Branch: `feat/v0.3-dev-studio` (from `main` at `04a6526`).
+
+### Docker
+
+`/usr/bin/docker` is installed, but `docker info` exits 1: `/var/run/docker.sock` is `root:docker` mode 660 and `openclaw-pi` is not in group `docker`. No sudo was used. QA therefore uses a static fallback (`ast.parse` and spec checks only). Project code is not executed on the host. The Docker runner is implemented and covered by tests (`--network none`, `--read-only`, `--cap-drop ALL`, uid 65534) for when the socket becomes usable.
+
+Operator commands, not run by this milestone:
+
+```
+sudo usermod -aG docker openclaw-pi
+```
+
+Log out and back in, then `systemctl --user restart pi5-command-center.service`. The docker group is root-equivalent. If the engine itself is missing: `sudo apt-get update && sudo apt-get install -y docker.io && sudo systemctl enable --now docker`. After access works, `docker pull python:3.12-alpine` once; QA will not pull images itself.
+
+### QA gate
+
+- `backend/.venv/bin/pytest -q`: **35 passed**, 1 Starlette/AnyIO deprecation warning in the venv.
+- Path traversal slugs return **400** and do not create directories outside the studio root. Unknown `action_id` still returns **403**.
+- Oversized dropzone uploads return **413**. Malformed XML and XXE (`<!DOCTYPE` / external entity) return **400** and do not expand a canary file. Parsing uses `defusedxml`.
+- DEMO MODE creates synthetic projects under `data/demo-studio` and serves sample nmap/Wazuh parses. It does not write `~/dev-studio` or modify `command_center.db`.
+- `npm run build`: **success, zero TypeScript errors**. Vite chunk-size warning remains (~586 kB).
+- `ss -tulpn | grep 8080`: local address `127.0.0.1:8080` only.
+- `.env`, `data/command_center.db`, and `data/demo.db` are mode **600**.
+- Secret and Tailscale CGNAT grep: **CLEAN**.
+- `pi5-command-center.service` restarted. `GET /api/v1/health` reports `0.3.0`. Live bad slug returned 400. Live nmap parse returned 1 host / 1 open port. `~/dev-studio` was left empty.
+- Protected SHA-256 unchanged:
+  - `openclaw-gateway.service` `5302532c99e54a63db2a32cef90bd406385bee191611eedc7be03565016c9566`
+  - `~/bin/pi-health-check.sh` `481b58ccac4d73f6fe1d392d69665f5c2cf7655dedd498c07d40925511c11cd4`
+  - `~/bin/ssh-log-triage.sh` `9be5a181f3b0283de5491cce3a145f3ac3e8f778bc678a03080f701e82a2ad47`
+  - `openclaw-gateway` still active.
+
+### Defects caught and fixed during self-audit
+
+No QA failure required a follow-up patch. The first full pytest run and production build passed.
+
+### Not in this milestone
+
+Tab 4 is still a placeholder. v0.4 has not been started.
