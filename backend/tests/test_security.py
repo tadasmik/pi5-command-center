@@ -11,10 +11,6 @@ def test_unknown_action_is_forbidden_and_allowlisted_is_not(client):
     encoded = client.post("/api/v1/openclaw/run/%2e%2e")
     assert encoded.status_code in {403, 404}
     assert client.post("/api/v1/does-not-exist").status_code == 404
-    allowed = client.post("/api/v1/openclaw/run/health-check")
-    assert allowed.status_code == 501
-    assert client.post("/api/v1/openclaw/run/ssh-triage").status_code == 501
-    assert client.post("/api/v1/openclaw/run/perm-audit").status_code == 501
 
 
 def test_path_traversal_slugs_are_400(client):

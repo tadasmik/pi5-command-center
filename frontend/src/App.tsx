@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { getJson, postJson } from "./api";
 import { Header } from "./components/Header";
 import { InfraTab } from "./components/InfraTab";
+import { MissionTab } from "./components/MissionTab";
 import { PlaceholderTab } from "./components/PlaceholderTab";
 import type { DemoMode, TabId } from "./types";
 
@@ -70,13 +71,7 @@ export default function App() {
       ) : null}
       <main className="mx-auto max-w-7xl px-4 py-5">
         {tab === "infra" ? <InfraTab privacy={privacy} reloadKey={reloadKey} /> : null}
-        {tab === "mission" ? (
-          <PlaceholderTab
-            title="OpenClaw Mission Control"
-            milestone="v0.2"
-            detail="Gateway status, file-integrity hashes, and the allowlisted action runner ship in the next milestone."
-          />
-        ) : null}
+        {tab === "mission" ? <MissionTab privacy={privacy} reloadKey={reloadKey} /> : null}
         {tab === "studio" ? (
           <PlaceholderTab
             title="Dev Studio"

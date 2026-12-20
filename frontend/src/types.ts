@@ -91,3 +91,99 @@ export type ServicesResponse = {
 export type DemoMode = { enabled: boolean; database: string };
 
 export type TabId = "infra" | "mission" | "studio" | "automations";
+
+export type GatewayStatus = {
+  state: string;
+  pid: number | null;
+  rss_kb: number | null;
+  uptime_seconds: number | null;
+  restarts: number | null;
+};
+
+export type AgentInfo = {
+  id: string;
+  name: string;
+  workspace: string | null;
+  identity_name: string | null;
+};
+
+export type SkillInfo = { name: string; source: string; agent_id: string };
+
+export type FimRow = {
+  name: string;
+  path: string;
+  status: string;
+  mode: string | null;
+  expected_mode: string;
+  sha256: string | null;
+  expected_sha256: string;
+};
+
+export type PermRow = {
+  path: string;
+  mode: string | null;
+  expected_mode: string;
+  status: string;
+};
+
+export type OpenClawStatus = {
+  demo_mode: boolean;
+  source: string;
+  status: string;
+  gateway: GatewayStatus;
+  agents: AgentInfo[];
+  skills: SkillInfo[];
+  fim: FimRow[];
+  fim_ok: boolean;
+  permissions: PermRow[];
+  permissions_ok: boolean;
+};
+
+export type CronJob = {
+  id: string;
+  name: string;
+  enabled: boolean;
+  agent_id: string | null;
+  schedule: { kind: string | null; expr: string | null; tz: string | null; every_ms: number | null };
+  last_status: string | null;
+  last_run_utc: string | null;
+};
+
+export type CronResponse = { demo_mode?: boolean; available: boolean; jobs: CronJob[]; error?: string };
+
+export type TokenDay = {
+  day: string;
+  total_tokens: number;
+  total_cost: number;
+  input: number;
+  output: number;
+};
+
+export type TokenModel = {
+  provider: string;
+  model: string;
+  calls: number;
+  total_tokens: number;
+  total_cost: number;
+};
+
+export type TokenResponse = {
+  demo_mode?: boolean;
+  days: number;
+  available: boolean;
+  totals: { total_tokens: number; total_cost: number; input: number; output: number };
+  by_day: TokenDay[];
+  by_model: TokenModel[];
+};
+
+export type ActionRun = {
+  id?: number;
+  action_id: string;
+  triggered_by: string;
+  ts_utc: string;
+  exit_code: number | null;
+  duration_ms: number | null;
+  output_text: string | null;
+};
+
+export type RunsResponse = { demo_mode: boolean; redacted?: boolean; runs: ActionRun[] };

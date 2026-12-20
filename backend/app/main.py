@@ -12,19 +12,21 @@ from app.config import PROJECT_ROOT
 from app.routers.demo import router as demo_router
 from app.routers.guards import router as guards_router
 from app.routers.infra import router as infra_router
+from app.routers.openclaw import router as openclaw_router
 
 DIST = PROJECT_ROOT / "frontend" / "dist"
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="pi5-command-center", version="0.1.0", docs_url="/api/docs")
+    app = FastAPI(title="pi5-command-center", version="0.2.0", docs_url="/api/docs")
     app.include_router(infra_router, prefix="/api/v1/infra", tags=["infra"])
+    app.include_router(openclaw_router, prefix="/api/v1/openclaw", tags=["openclaw"])
     app.include_router(demo_router, prefix="/api/v1", tags=["demo"])
     app.include_router(guards_router, prefix="/api/v1", tags=["guards"])
 
     @app.get("/api/v1/health")
     def health() -> dict:
-        return {"ok": True, "version": "0.1.0"}
+        return {"ok": True, "version": "0.2.0"}
 
     @app.api_route(
         "/api/{full_path:path}",

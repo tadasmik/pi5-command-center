@@ -1,0 +1,14 @@
+[
+  {
+    "name": "pi-health-check.sh",
+    "path": "/home/openclaw-pi/bin/pi-health-check.sh",
+    "sha256": "481b58ccac4d73f6fe1d392d69665f5c2cf7655dedd498c07d40925511c11cd4",
+    "mode": "700"
+  },
+  {
+    "name": "ssh-log-triage.sh",
+    "path": "/home/openclaw-pi/bin/ssh-log-triage.sh",
+    "sha256": "9be5a181f3b0283de5491cce3a145f3ac3e8f778bc678a03080f701e82a2ad47",
+    "mode": "700"
+  }
+]
