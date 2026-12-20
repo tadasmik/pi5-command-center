@@ -1,0 +1,8 @@
+[Unit]
+Description=pi5 command center watcher poll
+
+[Service]
+Type=oneshot
+WorkingDirectory=/home/openclaw-pi/pi5-command-center/backend
+Environment=PYTHONPATH=/home/openclaw-pi/pi5-command-center/backend
+ExecStart=/home/openclaw-pi/pi5-command-center/backend/.venv/bin/python /home/openclaw-pi/pi5-command-center/backend/run_watchers.py
