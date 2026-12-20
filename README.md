@@ -78,7 +78,7 @@ The app only listens on localhost (`127.0.0.1:8080`). To open it from my laptop,
 You can clone and run the dashboard on any machine using sample data—no Raspberry Pi, Docker, or Telegram keys required.
 
 ```bash
-git clone [https://github.com/tadasmik/pi5-command-center.git](https://github.com/tadasmik/pi5-command-center.git)
+git clone https://github.com/tadasmik/pi5-command-center.git
 cd pi5-command-center
 
 # 1. Install backend dependencies
