@@ -35,3 +35,33 @@ User units installed and enabled: `pi5-command-center.service` (active), `pi5-co
 ### Not in this milestone
 
 Tabs 2–4 are shell placeholders. v0.2 has not been started.
+
+## v0.2 mission control — 2026-12-19 18:50 America/Chicago
+
+Branch: `feat/v0.2-mission-control` (from `main` at `7fe11bb`).
+
+### QA gate
+
+- `backend/.venv/bin/pytest -v`: **27 passed**, 1 warning (Starlette's upstream AnyIO deprecation in the venv).
+- Alert thresholds unchanged and still covered (disk >= 80, temp >= 75).
+- Unknown `action_id` returns **403**. Path-traversal slugs return **400**. Command-injection payloads (`health-check;id`, `$(id)`, pipes, `../bin/sh`, and similar) return 403 or 404 and do not call the runner.
+- Allowlisted runner uses fixed argv only (`shell=False`, timeout 15) for `health-check`, `ssh-triage`, and `perm-audit`. Live `POST /api/v1/openclaw/run/health-check` returned exit 0 in 26 ms. Runs log `triggered_by` and output in `action_runs`.
+- DEMO_MODE serves synthetic status, crons, tokens, and action output from the demo path and does not execute host commands or modify `command_center.db`.
+- `npm run build`: **success, zero TypeScript errors**. Vite chunk-size warning remains (bundle ~580 kB).
+- `ss -tulpn | grep 8080`: local address `127.0.0.1:8080` only. `0.0.0.0:*` is the remote wildcard.
+- `.env`, `data/command_center.db`, and `data/demo.db` are mode **600**.
+- Secret and Tailscale CGNAT grep: **CLEAN**.
+- `shell=True` grep hits only the "never shell=True" comment and a test that asserts the runner source does not contain it.
+- `pi5-command-center.service` restarted. `GET /api/v1/health` reports version `0.2.0`. Gateway still active. FIM status ok for both watched scripts. Permission drift check ok.
+- Protected SHA-256 unchanged:
+  - `openclaw-gateway.service` `5302532c99e54a63db2a32cef90bd406385bee191611eedc7be03565016c9566`
+  - `~/bin/pi-health-check.sh` `481b58ccac4d73f6fe1d392d69665f5c2cf7655dedd498c07d40925511c11cd4`
+  - `~/bin/ssh-log-triage.sh` `9be5a181f3b0283de5491cce3a145f3ac3e8f778bc678a03080f701e82a2ad47`
+
+### Defects caught and fixed during self-audit
+
+No QA failure required a follow-up patch. The first full pytest run and production build passed. Live status, crons, and 7-day token totals were checked without printing secrets, session keys, or peer IPs.
+
+### Not in this milestone
+
+Tabs 3 and 4 are still placeholders. v0.3 has not been started.
