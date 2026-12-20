@@ -1,0 +1,15 @@
+[Unit]
+Description=pi5 command center (loopback only)
+After=network.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/openclaw-pi/pi5-command-center/backend
+Environment=PYTHONPATH=/home/openclaw-pi/pi5-command-center/backend
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/home/openclaw-pi/pi5-command-center/backend/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8080
+Restart=on-failure
+RestartSec=3
+
+[Install]
+WantedBy=default.target

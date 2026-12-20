@@ -1,0 +1,42 @@
+{
+  "tailscale": {
+    "available": true,
+    "backend_state": "Running",
+    "source": "demo",
+    "self": {
+      "host_name": "pi5-demo",
+      "dns_name": "pi5-demo.demo.ts.net.",
+      "os": "linux",
+      "online": true,
+      "relay": "",
+      "ips": ["192.0.2.10"]
+    },
+    "peers": [
+      {
+        "host_name": "demo-laptop",
+        "dns_name": "demo-laptop.demo.ts.net.",
+        "os": "linux",
+        "online": true,
+        "relay": "ord",
+        "ips": ["192.0.2.20"]
+      },
+      {
+        "host_name": "demo-phone",
+        "dns_name": "demo-phone.demo.ts.net.",
+        "os": "android",
+        "online": false,
+        "relay": "",
+        "ips": ["192.0.2.30"]
+      }
+    ]
+  },
+  "services": {
+    "source": "demo",
+    "services": [
+      {"name": "openclaw-gateway", "state": "active"},
+      {"name": "tailscaled", "state": "active"},
+      {"name": "ssh", "state": "active"}
+    ],
+    "journal_disk_usage": "Archived and active journals take up 48.0M in the file system."
+  }
+}

@@ -1,7 +1,9 @@
 .env
 data/*.db*
+data/demo_mode.flag
 backend/.venv/
 **/__pycache__/
+**/.pytest_cache/
 *.pyc
 frontend/node_modules/
 frontend/dist/
