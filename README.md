@@ -1,122 +1,118 @@
 # Pi 5 Command Center
 
-A hardened, self-hosted infrastructure, security observability, and automation dashboard built for a 24/7 Raspberry Pi 5 (Debian `aarch64`). Designed around strict least-privilege principles, script-first automation (zero LLM token cost for routine polling), and a completely isolated Demo Mode for safe public evaluation.
+A self-hosted web dashboard running 24/7 on my Raspberry Pi 5 to monitor system health, check file integrity, test code safely in Docker, and automate daily alerts. Built on top of my hardened [Pi 5 Security Node](https://github.com/tadasmik/pi5-openclaw-security-node).
 
-![Infrastructure & SOC Overview](docs/screenshots/01-infra-soc.png)
+It is never exposed to the public internet or my local network, and it includes a built-in **Demo Mode** with fake data so anyone can run it locally without a Raspberry Pi.
 
-## Architecture
+## Hardware Setup
 
-The application binds strictly to `127.0.0.1:8080` and is accessed remotely over an SSH tunnel on a Tailscale mesh, keeping the web interface off the LAN and public internet.
+![Raspberry Pi 5 24/7 Node](docs/hardware/pi5-setup.jpg)
+
+- **Hardware:** Raspberry Pi 5 (8GB) running headless Debian Linux
+- **Cooling & Power:** Active cooler and case running 24/7
+- **Network:** Wired Ethernet + private Tailscale VPN (no open LAN or public web ports)
+
+## How It Works
+
+The app only listens on localhost (`127.0.0.1:8080`). To open it from my laptop, I connect over a private Tailscale SSH tunnel. Background `systemd` timers handle all data collection and scheduled checks automatically.
 
 ```text
-[ Browser (Localhost) ]
-          │  SSH Local Port Forward (-L 8080:127.0.0.1:8080)
-          ▼
-[ FastAPI + Static React SPA ] ──(127.0.0.1:8080)──► [ SQLite (WAL Mode, chmod 600) ]
-          │                                                    ▲
-          ├── Tab 1: Host Telemetry & SSH Auth Timeline ───────┤ (pi5-collector.timer, 5m)
-          ├── Tab 2: OpenClaw Mission Control & SHA-256 FIM ───┤ (Allowlisted runner, shell=False)
-          ├── Tab 3: Dev Studio & Hardened Docker QA Sandbox ──┤ (defusedxml dropzone, 5MB cap)
-          └── Tab 4: Automations, ATS Job Radar & Watchers ────┘ (pi5-watchers.timer, 30m)
-                                                                 (pi5-morning-brief.timer, 08:00)
+[ Laptop Browser ] ──(SSH Tunnel over Tailscale)──► [ Pi 5: 127.0.0.1:8080 ]
+                                                              │
+                                                  [ FastAPI + React + SQLite ]
+                                                              │
+             ┌────────────────────────┬───────────────────────┴────────────────────────┐
+             ▼                        ▼                                                ▼
+   System & SSH Telemetry     Security & Dev Tools                         Automated Watchers
+   (Every 5 min)              (FIM, Allowlist, Docker QA)                  (Every 30 min + 8 AM Brief)
 ```
 
-**Tech Stack**
-* **Backend:** Python 3.13, FastAPI, Uvicorn, `httpx`, `defusedxml`, SQLite (WAL mode)
-* **Frontend:** React, TypeScript, Vite, Tailwind CSS, Recharts
-* **Orchestration:** Rootless `systemd --user` services and timers (`pi5-command-center.service`, `pi5-collector.timer`, `pi5-watchers.timer`, `pi5-morning-brief.timer`)
-* **Sandbox:** Docker (`python:3.12-alpine`) with automatic static `ast.parse` fallback
+**Tech Stack:** Python (FastAPI), React, TypeScript, Tailwind CSS, SQLite, Docker, Tailscale, `systemd`
 
 ---
 
-## Core Modules
+## Features
 
-### 1. Infrastructure & SOC (`Tab 1`)
-* Live system KPIs (CPU temperature, load, memory, disk utilization) with 24h / 7d / 30d trend charts collected on a 5-minute `systemd` timer.
-* SSH authentication event timeline, host service health (`openclaw-gateway`, `tailscaled`, `ssh`, `docker`), and Tailscale peer visibility.
-* **Screenshot Privacy Mode:** One-click UI toggle that redacts all IPv4 and compressed IPv6 addresses across tables, peer lists, and free-text log outputs before sharing or capturing screenshots.
+### 1. System Health & SSH Monitoring (`Tab 1`)
+- Tracks live CPU temperature, memory, disk space, and system load with 24-hour, 7-day, and 30-day charts.
+- Shows recent SSH login activity, running services, and connected Tailscale devices.
+- Includes a **Screenshot Privacy** toggle that hides all IP addresses with one click.
 
-### 2. OpenClaw Mission Control (`Tab 2`)
-* Tracks gateway PID, RSS memory, uptime, active agents, bundled/workspace skills, read-only cron schedules, and 7-day token totals.
-* **File Integrity Monitoring (FIM):** Computes and compares live SHA-256 hashes of protected host scripts (`pi-health-check.sh`, `ssh-log-triage.sh`) against stored baselines and audits `700`/`600` permission drift.
-* **Allowlisted Action Runner:** Executes only three hardcoded read-only actions (`health-check`, `ssh-triage`, `perm-audit`) with fixed `argv`, `shell=False`, and a 15-second timeout, logging every run to SQLite.
+![Infrastructure & SOC Overview](docs/screenshots/01-infra-soc.png)
+
+### 2. Mission Control & Integrity Checks (`Tab 2`)
+- Monitors the OpenClaw gateway status, uptime, memory usage, and scheduled jobs.
+- **Tamper Detection:** Checks SHA-256 hashes of key scripts and audits file permissions (`600`/`700`) to catch unauthorized changes.
+- **Safe Command Runner:** Only allows 3 hardcoded, read-only actions—no arbitrary shell commands and no `sudo`.
 
 ![OpenClaw Mission Control](docs/screenshots/02-mission-control.png)
 
-### 3. Dev Studio & Security Dropzone (`Tab 3`)
-* Workspace manager backed by `~/dev-studio` with strict slug validation (`^[a-z0-9-]+$`) and an inline `spec.md` editor.
-* **Isolated QA Runner:** Runs project checks inside an ephemeral, hardened Docker container (`--network none`, `--read-only`, `--cap-drop ALL`, UID `65534`), or gracefully falls back to static `ast.parse` validation when the service user is intentionally kept out of the `docker` group.
-* **Scan Dropzone:** Accepts `nmap` XML and Wazuh JSON uploads (5MB max) and generates structured Markdown summaries with XXE protection via `defusedxml`.
+### 3. Dev Studio & Scan Parser (`Tab 3`)
+- Manage small coding projects in `~/dev-studio` with an inline editor.
+- **Docker QA Sandbox:** Runs tests inside a throwaway `python:3.12-alpine` container with no internet access, a read-only filesystem, and no root privileges (automatically falls back to static syntax checks if Docker access is disabled).
+- **Security Scan Dropzone:** Drag and drop `nmap` XML or Wazuh JSON files (5MB max) to get a clean Markdown summary.
 
 ![Dev Studio & Dropzone](docs/screenshots/03-dev-studio.png)
 
-### 4. Automations & Watchers Hub (`Tab 4`)
-* **Script-First Polling:** Polls external JSON/RSS feeds every 30 minutes and deduplicates net-new hits in SQLite using unique `item_key` hashes (zero LLM calls).
-* **Multi-ATS Job Radar:** Native public JSON connectors for Greenhouse, Lever, Ashby, and SmartRecruiters with deterministic 0–100 scoring, track/lane classification (IT/Networking vs. Cyber/SOC; Entry-Level vs. Senior-Eligible Internships), negative keyword filtering, an auditable "Filtered Out" reason log, and a built-in application tracker.
-* **CISA KEV & Local Uptime Watchers:** Tracks stack-relevant Known Exploited Vulnerabilities and monitors local `systemd` services and Tailscale peers with immediate `UP <-> DOWN` state-change alerts.
-* **Combined 8:00 AM Morning Brief:** Batches digest-mode watchers alongside the latest Pi health snapshot into a single Telegram digest with configurable quiet hours (`23:30–07:30`).
+### 4. Automations & Daily Brief (`Tab 4`)
+- **ATS Job Radar:** Polls 28 public company job boards every 30 minutes (Greenhouse, Lever, Ashby, SmartRecruiters), scores IT and cybersecurity listings, filters out senior/clearance-only roles, and tracks applications.
+- **CISA KEV & Uptime Alerts:** Watches CISA's active vulnerability feed for relevant tech and pings Telegram immediately if a local service or Tailscale device goes offline.
+- **8:00 AM Morning Brief:** Bundles overnight job matches, security alerts, and Pi health stats into one clean Telegram summary (with quiet hours from 11:30 PM to 7:30 AM).
 
 ![Automations & Watchers Hub](docs/screenshots/04-automations.png)
 
 ---
 
-## Security & Least-Privilege Hardening
+## Security Highlights
 
-| Control | Implementation |
-| :--- | :--- |
-| **Network Exposure** | Uvicorn binds exclusively to `127.0.0.1:8080`; no public ports or `0.0.0.0` listeners. |
-| **No `sudo` / Least Privilege** | Runs under an unprivileged `systemd --user` account; passwordless `sudo` disabled. |
-| **Filesystem Permissions** | `.env` and SQLite databases locked to `600`; private config/script directories locked to `700`. |
-| **Command Injection Defense** | Hardcoded action allowlist (`shell=False`, fixed `argv`, 15s timeout); unknown `action_id` returns HTTP `403`. |
-| **Path Traversal & XXE Defense** | Strict `^[a-z0-9-]+$` project slugs (HTTP `400` on traversal); `defusedxml` + 5MB cap (HTTP `413`) on uploads. |
-| **SSRF Guard** | Custom URL/RSS watchers resolve DNS before connecting and block loopback, RFC1918 private LAN, link-local, cloud metadata (`169.254.169.254`), and Tailscale/CGNAT (`100.64.0.0/10`) ranges. |
-| **Container Sandboxing** | Live QA containers execute with `--network none --read-only --cap-drop ALL --user 65534`. |
-| **Demo Mode Isolation** | Reads strictly from `data/demo.db` and `data/demo-studio`; disables host execution, outbound HTTP fetches, and Telegram alerts. |
+- **Localhost Only:** Bound strictly to `127.0.0.1:8080` behind Tailscale and SSH port forwarding.
+- **Least Privilege:** Runs as a regular user under `systemd --user` (no root, no passwordless `sudo`), with `.env` and SQLite databases locked to `600`.
+- **Safe Inputs & Parsing:** Blocks path traversal on project names, prevents XML injection (XXE) on uploaded scans using `defusedxml`, and blocks internal/private IP addresses (SSRF protection) on custom URL watchers.
+- **Isolated Demo Mode:** Reads only from a synthetic database and disables all host commands, network fetches, and Telegram alerts.
+- **Tested:** Verified with 46 automated `pytest` tests covering security boundaries and core features.
 
 ---
 
-## Quickstart & Demo Mode
+## Try It Locally (Demo Mode)
 
-You can run the full UI locally using synthetic data without a Raspberry Pi, Tailscale, Docker, or Telegram credentials.
+You can clone and run the dashboard on any machine using sample data—no Raspberry Pi, Docker, or Telegram keys required.
 
 ```bash
 git clone [https://github.com/tadasmik/pi5-command-center.git](https://github.com/tadasmik/pi5-command-center.git)
 cd pi5-command-center
 
-# 1. Backend setup
+# 1. Install backend dependencies
 python3 -m venv backend/.venv
 source backend/.venv/bin/activate
 pip install -r backend/requirements.txt
 
-# 2. Seed synthetic Demo Mode database
+# 2. Create the sample Demo Mode database
 python3 backend/seed_demo.py
 
-# 3. Build frontend
+# 3. Build the frontend
 cd frontend && npm ci && npm run build && cd ..
 
-# 4. Run locally (loopback only)
+# 4. Start the app locally
 cp .env.example .env
 chmod 600 .env
 backend/.venv/bin/uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8080
 ```
 
-Open `http://127.0.0.1:8080` and toggle **DEMO MODE** in the header to explore all four tabs with synthetic 7-day thermal spikes, mock SSH probe waves, sample `nmap`/Wazuh parses, and pre-populated ATS Job Radar and Morning Brief previews.
+Open `http://127.0.0.1:8080` and flip on **DEMO MODE** in the top bar.
 
-### Accessing a Live Pi Deployment Over SSH
+**Connecting to the live Pi over SSH:**
 ```bash
 ssh -N -L 8080:127.0.0.1:8080 openclaw-pi@<pi-tailscale-ip>
 ```
 
 ---
 
-## Testing & Verification
-
-The test suite covers API contracts, command-injection and `403` allowlist enforcement, FIM tamper detection, path traversal (`400`), oversized uploads (`413`), XXE canary blocking, SSRF IP-range rejection, ATS negative-filter accuracy, quiet-hours logic, and Demo Mode isolation.
+## Running Tests
 
 ```bash
-# Run backend security and functional test suite (46 tests)
+# Backend security and API tests (46 tests)
 backend/.venv/bin/pytest -v
 
-# Verify frontend TypeScript compilation and production bundle
+# Frontend TypeScript check and build
 cd frontend && npm run build
 ```
