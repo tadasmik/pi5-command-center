@@ -5,6 +5,7 @@ import { Header } from "./components/Header";
 import { InfraTab } from "./components/InfraTab";
 import { MissionTab } from "./components/MissionTab";
 import { PlaceholderTab } from "./components/PlaceholderTab";
+import { StudioTab } from "./components/StudioTab";
 import type { DemoMode, TabId } from "./types";
 
 const PRIVACY_KEY = "pi5-privacy";
@@ -72,13 +73,7 @@ export default function App() {
       <main className="mx-auto max-w-7xl px-4 py-5">
         {tab === "infra" ? <InfraTab privacy={privacy} reloadKey={reloadKey} /> : null}
         {tab === "mission" ? <MissionTab privacy={privacy} reloadKey={reloadKey} /> : null}
-        {tab === "studio" ? (
-          <PlaceholderTab
-            title="Dev Studio"
-            milestone="v0.3"
-            detail="Project runner, sandboxed QA, and the log dropzone are not part of v0.1."
-          />
-        ) : null}
+        {tab === "studio" ? <StudioTab privacy={privacy} reloadKey={reloadKey} demo={demo} /> : null}
         {tab === "automations" ? (
           <PlaceholderTab
             title="Automations & Watchers"

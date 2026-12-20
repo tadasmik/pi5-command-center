@@ -187,3 +187,32 @@ export type ActionRun = {
 };
 
 export type RunsResponse = { demo_mode: boolean; redacted?: boolean; runs: ActionRun[] };
+
+export type StudioProject = {
+  slug: string;
+  name: string;
+  status: string;
+  updated_at: string;
+  location: string;
+  spec?: string;
+  demo_mode?: boolean;
+};
+
+export type StudioFile = { path: string; size: number; kind: string };
+
+export type QaResult = {
+  slug: string;
+  sandbox: string;
+  docker_available: boolean;
+  exit_code: number;
+  output: string;
+  setup: string[];
+  demo_mode: boolean;
+};
+
+export type DropzoneResult = {
+  kind: string;
+  markdown: string;
+  demo_mode?: boolean;
+  stats: { hosts?: number; open_ports?: number; alerts?: number; max_level?: number | null };
+};
