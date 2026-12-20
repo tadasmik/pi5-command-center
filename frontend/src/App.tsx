@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 
 import { getJson, postJson } from "./api";
+import { AutomationsTab } from "./components/AutomationsTab";
 import { Header } from "./components/Header";
 import { InfraTab } from "./components/InfraTab";
 import { MissionTab } from "./components/MissionTab";
-import { PlaceholderTab } from "./components/PlaceholderTab";
 import { StudioTab } from "./components/StudioTab";
 import type { DemoMode, TabId } from "./types";
 
@@ -74,13 +74,7 @@ export default function App() {
         {tab === "infra" ? <InfraTab privacy={privacy} reloadKey={reloadKey} /> : null}
         {tab === "mission" ? <MissionTab privacy={privacy} reloadKey={reloadKey} /> : null}
         {tab === "studio" ? <StudioTab privacy={privacy} reloadKey={reloadKey} demo={demo} /> : null}
-        {tab === "automations" ? (
-          <PlaceholderTab
-            title="Automations & Watchers"
-            milestone="v0.4"
-            detail="ATS Job Radar, CISA KEV, custom watchers, and the inbox ship in v0.4."
-          />
-        ) : null}
+        {tab === "automations" ? <AutomationsTab privacy={privacy} reloadKey={reloadKey} demo={demo} /> : null}
       </main>
     </div>
   );

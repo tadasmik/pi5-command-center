@@ -1,0 +1,11 @@
+[Unit]
+Description=Send the pi5 morning brief at 08:00 America/Chicago
+
+[Timer]
+OnCalendar=*-*-* 08:00:00
+Timezone=America/Chicago
+Persistent=true
+Unit=pi5-morning-brief.service
+
+[Install]
+WantedBy=timers.target

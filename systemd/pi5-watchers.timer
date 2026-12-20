@@ -1,0 +1,12 @@
+[Unit]
+Description=Run pi5 watchers every 30 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=30min
+AccuracySec=30s
+Persistent=true
+Unit=pi5-watchers.service
+
+[Install]
+WantedBy=timers.target

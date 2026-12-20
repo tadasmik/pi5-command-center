@@ -91,6 +91,30 @@ CREATE TABLE IF NOT EXISTS inbox_notes (
     pinned INTEGER DEFAULT 0,
     created_at TEXT
 );
+
+CREATE TABLE IF NOT EXISTS applications (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    item_id INTEGER,
+    company TEXT NOT NULL,
+    role TEXT NOT NULL,
+    url TEXT,
+    resume_track TEXT,
+    applied_at TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'Applied',
+    follow_up_at TEXT,
+    notes TEXT
+);
+
+CREATE TABLE IF NOT EXISTS uptime_states (
+    state_key TEXT PRIMARY KEY,
+    state TEXT NOT NULL,
+    updated_at TEXT NOT NULL
+);
+
+CREATE TABLE IF NOT EXISTS app_settings (
+    key TEXT PRIMARY KEY,
+    value TEXT NOT NULL
+);
 """
 
 
@@ -109,9 +133,26 @@ def connect(path: Path) -> sqlite3.Connection:
     conn.execute("PRAGMA synchronous=NORMAL;")
     conn.execute("PRAGMA foreign_keys=ON;")
     conn.executescript(SCHEMA)
+    _migrate(conn)
     conn.commit()
     secure_sqlite(path)
     return conn
+
+
+def _migrate(conn: sqlite3.Connection) -> None:
+    alters = (
+        ("watchers", "delivery_mode", "TEXT DEFAULT 'digest'"),
+        ("watcher_items", "track", "TEXT"),
+        ("watcher_items", "lane", "TEXT"),
+        ("watcher_items", "score", "INTEGER"),
+        ("watcher_items", "filter_reason", "TEXT"),
+        ("watcher_items", "briefed_at", "TEXT"),
+        ("watcher_items", "posted_at", "TEXT"),
+    )
+    for table, column, typedef in alters:
+        existing = {row[1] for row in conn.execute(f"PRAGMA table_info({table})")}
+        if column not in existing:
+            conn.execute(f"ALTER TABLE {table} ADD COLUMN {column} {typedef}")
 
 
 def active_db_path() -> Path:

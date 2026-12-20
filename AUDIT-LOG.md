@@ -106,3 +106,30 @@ No QA failure required a follow-up patch. The first full pytest run and producti
 ### Not in this milestone
 
 Tab 4 is still a placeholder. v0.4 has not been started.
+
+## v0.4 automations — 2026-12-20 00:03 America/Chicago
+
+Branch: `feat/v0.4-automations` (from `main` at `4826b7f`).
+
+### QA gate
+
+- `backend/.venv/bin/pytest -q`: **46 passed**, 1 Starlette/AnyIO deprecation warning in the venv.
+- Covered: watcher CRUD, ATS diff dedup, SSRF blocks for loopback/LAN/link-local/metadata/CGNAT, Greenhouse/Lever/Ashby/SmartRecruiters parsers, the 28 pre-seeded boards, returning-to-school and 3+/CISSP/senior-title exclusions, score 81 for the Chicago junior SOC fixture, uptime up/down transitions, morning-brief dry-run plus mark-sent idempotency, quiet hours, application tracker follow-up, inbox CRUD, and demo-mode isolation with outbound fetch and Telegram disabled.
+- `npm run build`: **success, zero TypeScript errors**. Vite chunk-size warning remains (~596 kB).
+- `ss -tulpn | grep 8080`: local address `127.0.0.1:8080` only.
+- `.env`, `data/command_center.db`, and `data/demo.db` are mode **600**.
+- Secret and Tailscale CGNAT grep: **CLEAN**. CGNAT checks are built from integers, not a dotted literal.
+- `pi5-command-center.service` restarted. Health reports `0.4.0`. Live watchers seeded: ATS digest with 28 boards, CISA KEV digest, uptime immediate. Loopback custom URL returned 400. Morning brief dry-run returned 200.
+- `pi5-watchers.timer` is active (30 minutes). First oneshot result was success. `pi5-morning-brief.timer` next run is 08:00 America/Chicago.
+- Protected SHA-256 unchanged and `openclaw-gateway` still active:
+  - `openclaw-gateway.service` `5302532c99e54a63db2a32cef90bd406385bee191611eedc7be03565016c9566`
+  - `~/bin/pi-health-check.sh` `481b58ccac4d73f6fe1d392d69665f5c2cf7655dedd498c07d40925511c11cd4`
+  - `~/bin/ssh-log-triage.sh` `9be5a181f3b0283de5491cce3a145f3ac3e8f778bc678a03080f701e82a2ad47`
+
+### Defects caught and fixed during self-audit
+
+Watcher runs bound `fetch_text` as a default argument, so a replacement client was ignored and the dedup test inserted nothing. The runner now resolves the fetcher when the call starts.
+
+### Notes
+
+Telegram stays a silent no-op until `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` are set in `.env`. Demo mode does not fetch or send. Uptime state changes notify immediately, including during quiet hours. Other immediate and high-score (default 85) alerts wait out 23:30–07:30 America/Chicago. Docker socket access is unchanged from v0.3.
